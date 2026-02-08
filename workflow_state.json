@@ -1,0 +1,32 @@
+{
+  "workflow_type": "single_agent",
+  "created_at": "2026-02-08T00:00:00Z",
+  "agents": [
+    {
+      "name": "College Admin Assistant",
+      "agent_id": "69883438b662c978044a1580",
+      "type": "single",
+      "has_knowledge_base": true,
+      "rag_id": "6988341fde7de278e55d2d28",
+      "rag_name": "collegepolicieskbc7bl",
+      "integrations": ["Google Calendar"],
+      "response_schema": "response_schemas/college_admin_assistant_response.json"
+    }
+  ],
+  "knowledge_bases": [
+    {
+      "name": "college_policies_kb",
+      "rag_id": "6988341fde7de278e55d2d28",
+      "rag_name": "collegepolicieskbc7bl",
+      "description": "Knowledge base containing college policies, procedures, contacts, academic calendar, fee structures, and enrollment deadlines"
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Google Calendar",
+      "tool_source": "composio",
+      "actions": ["GOOGLECALENDAR_CREATE_EVENT", "GOOGLECALENDAR_FIND_FREE_SLOTS"],
+      "used_by": ["College Admin Assistant"]
+    }
+  ]
+}

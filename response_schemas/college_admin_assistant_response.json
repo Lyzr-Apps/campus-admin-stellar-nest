@@ -1,0 +1,38 @@
+{
+  "agent_name": "College Admin Assistant",
+  "agent_id": "69883438b662c978044a1580",
+  "agent_purpose": "Conversational assistant for student inquiries about policies, fees, enrollment, appointment scheduling, document requests, and ticket routing",
+  "description": "College Admin Assistant handles student inquiries with multiple response types: answer (policy questions), appointment_scheduled (scheduling requests), ticket_created (document/issue requests), and guidance (routing assistance). Responses include relevant KB sources and metadata.",
+  "response_schema": {
+    "response_type": "string",
+    "message": "string",
+    "kb_sources": [
+      "any"
+    ],
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "response_type": "answer",
+    "message": "Hello! How can I assist you today? I am here to help with questions about college policies, procedures, enrollment, document requests, and appointment scheduling. Please let me know your specific inquiry or what you need assistance with.",
+    "kb_sources": [],
+    "metadata": {
+      "agent_name": "College Admin Assistant",
+      "timestamp": "2024-06-06T12:00:00Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-02-08T07:00:59.846532",
+  "test_message_used": "Hello, provide a sample response",
+  "actual_test_response": {
+    "response_type": "answer",
+    "message": "Hello! How can I assist you today? I am here to help with questions about college policies, procedures, enrollment, document requests, and appointment scheduling. Please let me know your specific inquiry or what you need assistance with.",
+    "kb_sources": [],
+    "metadata": {
+      "agent_name": "College Admin Assistant",
+      "timestamp": "2024-06-06T12:00:00Z"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "nodes": [
+    {
+      "id": "input_node",
+      "type": "Input",
+      "label": "Student Query",
+      "nodeCategory": "input"
+    },
+    {
+      "id": "college_admin_agent",
+      "type": "Agent",
+      "label": "College Admin Assistant",
+      "nodeCategory": "agent",
+      "agent_id": "69883438b662c978044a1580",
+      "agent_name": "College Admin Assistant"
+    },
+    {
+      "id": "output_node",
+      "type": "Output",
+      "label": "Response to Student",
+      "nodeCategory": "end"
+    }
+  ],
+  "edges": [
+    {
+      "source": "input_node",
+      "target": "college_admin_agent"
+    },
+    {
+      "source": "college_admin_agent",
+      "target": "output_node"
+    }
+  ]
+}

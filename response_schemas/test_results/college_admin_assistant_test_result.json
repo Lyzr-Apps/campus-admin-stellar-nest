@@ -1,0 +1,32 @@
+{
+  "agent_name": "College Admin Assistant",
+  "agent_id": "69883438b662c978044a1580",
+  "test_message": "I was charged late fees but I paid on time, I need help resolving this",
+  "expected_purpose": "Conversational assistant for student inquiries about policies, fees, enrollment, appointment scheduling, document requests, and ticket routing",
+  "timestamp": "2026-02-08T07:00:49.289573",
+  "is_valid_json": true,
+  "validation_errors": [
+    "Missing 'status' field",
+    "Missing 'result' field"
+  ],
+  "actual_response": {
+    "response_type": "ticket_created",
+    "message": "A support ticket has been created to review and resolve your late fee issue. Our accounting department will investigate your payment records and follow up with you. You can track progress using the ticket ID provided.",
+    "ticket_details": {
+      "ticket_id": "TICKET_LATE_FEE_REVIEW_20240607",
+      "request_type": "Late fee dispute",
+      "assigned_department": "Accountant",
+      "status": "pending",
+      "expected_response_time": "3-5 business days"
+    },
+    "kb_sources": [
+      "Student Fee Payment Policy",
+      "Late Fee Dispute Procedure"
+    ],
+    "metadata": {
+      "agent_name": "College Admin Assistant",
+      "timestamp": "2024-06-07T12:45:00Z"
+    }
+  },
+  "raw_response": "{\n  \"response_type\": \"ticket_created\",\n  \"message\": \"A support ticket has been created to review and resolve your late fee issue. Our accounting department will investigate your payment records and follow up with you. You can track progress using the ticket ID provided.\",\n  \"ticket_details\": {\n    \"ticket_id\": \"TICKET_LATE_FEE_REVIEW_20240607\",\n    \"request_type\": \"Late fee dispute\",\n    \"assigned_department\": \"Accountant\",\n    \"status\": \"pending\",\n    \"expected_response_time\": \"3-5 business days\"\n  },\n  \"kb_sources\": [\n    \"Student Fee Payment Policy\",\n    \"Late Fee Dispute Procedure\"\n  ],\n  \"metadata\": {\n    \"agent_name\": \"College Admin Assistant\",\n    \"timestamp\": \"2024-06-07T12:45:00Z\"\n  }\n}"
+}
