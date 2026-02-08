@@ -20,7 +20,12 @@ import {
   FiLoader,
   FiPaperclip,
   FiChevronDown,
-  FiChevronUp
+  FiChevronUp,
+  FiBook,
+  FiZap,
+  FiMessageCircle,
+  FiInfo,
+  FiArrowRight
 } from 'react-icons/fi'
 import { cn } from '@/lib/utils'
 
@@ -82,36 +87,52 @@ interface StaffMember {
 // Inline Components
 function ChatMessage({ message }: { message: Message }) {
   const isUser = message.role === 'user'
+  const [isHovered, setIsHovered] = useState(false)
 
   return (
-    <div className={cn('flex w-full mb-4', isUser ? 'justify-end' : 'justify-start')}>
+    <div
+      className={cn(
+        'flex w-full mb-4 animate-in fade-in slide-in-from-bottom-2 duration-300',
+        isUser ? 'justify-end' : 'justify-start'
+      )}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       <div className={cn('flex gap-3 max-w-[80%]', isUser && 'flex-row-reverse')}>
-        {/* Avatar */}
+        {/* Avatar with pulse effect */}
         <div className={cn(
-          'w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0',
+          'w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0 transition-all duration-300',
           isUser
-            ? 'bg-primary text-primary-foreground'
-            : 'bg-secondary text-secondary-foreground border border-border'
+            ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+            : 'bg-gradient-to-br from-primary/20 to-accent/20 text-foreground border-2 border-primary/30',
+          isHovered && !isUser && 'scale-110 rotate-12'
         )}>
-          {isUser ? 'U' : 'A'}
+          {isUser ? 'U' : <FiMessageCircle className="w-4 h-4" />}
         </div>
 
-        {/* Message Content */}
+        {/* Message Content with enhanced styling */}
         <div className={cn(
-          'rounded-2xl px-4 py-3 glass-effect border',
+          'rounded-2xl px-4 py-3 glass-effect border transition-all duration-300',
           isUser
-            ? 'bg-primary/10 border-primary/20'
-            : 'bg-card border-border'
+            ? 'bg-primary/10 border-primary/20 hover:bg-primary/15 hover:border-primary/30'
+            : 'bg-card border-border hover:shadow-lg hover:scale-[1.02]',
+          isHovered && 'shadow-xl'
         )}>
           <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
 
-          {/* KB Sources */}
+          {/* KB Sources with enhanced styling */}
           {message.kb_sources && message.kb_sources.length > 0 && (
-            <div className="mt-3 pt-3 border-t border-border/50">
-              <p className="text-xs text-muted-foreground font-medium mb-2">Knowledge Base Sources:</p>
+            <div className="mt-3 pt-3 border-t border-border/50 animate-in fade-in slide-in-from-top-1 duration-500">
+              <div className="flex items-center gap-2 mb-2">
+                <FiBook className="w-3 h-3 text-accent" />
+                <p className="text-xs text-muted-foreground font-medium">Knowledge Base Sources:</p>
+              </div>
               <div className="space-y-1">
                 {message.kb_sources.map((source, idx) => (
-                  <div key={idx} className="text-xs text-muted-foreground">
+                  <div
+                    key={idx}
+                    className="text-xs text-muted-foreground bg-accent/5 px-2 py-1 rounded border border-accent/10 hover:bg-accent/10 transition-colors"
+                  >
                     {typeof source === 'string' ? source : JSON.stringify(source)}
                   </div>
                 ))}
@@ -119,8 +140,13 @@ function ChatMessage({ message }: { message: Message }) {
             </div>
           )}
 
-          {/* Timestamp */}
-          <div className={cn('text-xs mt-2', isUser ? 'text-right' : 'text-left', 'text-muted-foreground')}>
+          {/* Timestamp with icon */}
+          <div className={cn(
+            'text-xs mt-2 flex items-center gap-1 opacity-70 hover:opacity-100 transition-opacity',
+            isUser ? 'justify-end' : 'justify-start',
+            'text-muted-foreground'
+          )}>
+            <FiClock className="w-3 h-3" />
             {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </div>
         </div>
@@ -130,13 +156,26 @@ function ChatMessage({ message }: { message: Message }) {
 }
 
 function QuickActionChip({ icon: Icon, label, onClick }: { icon: any, label: string, onClick: () => void }) {
+  const [isPressed, setIsPressed] = useState(false)
+
   return (
     <button
       onClick={onClick}
-      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary hover:bg-secondary/80 border border-border transition-colors text-sm font-medium"
+      onMouseDown={() => setIsPressed(true)}
+      onMouseUp={() => setIsPressed(false)}
+      onMouseLeave={() => setIsPressed(false)}
+      className={cn(
+        'inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-medium',
+        'bg-gradient-to-r from-secondary to-secondary/80 hover:from-primary/10 hover:to-accent/10',
+        'border-border hover:border-primary/30 transition-all duration-300',
+        'hover:shadow-lg hover:scale-105 active:scale-95',
+        'group relative overflow-hidden',
+        isPressed && 'scale-95'
+      )}
     >
-      <Icon className="w-4 h-4" />
-      {label}
+      <div className="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/5 to-primary/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
+      <Icon className="w-4 h-4 group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300" />
+      <span className="relative">{label}</span>
     </button>
   )
 }
@@ -157,51 +196,100 @@ function StatusBadge({ status }: { status: 'pending' | 'in-progress' | 'resolved
   const Icon = icons[status]
 
   return (
-    <Badge variant="outline" className={cn('capitalize', colors[status])}>
-      <Icon className="w-3 h-3 mr-1" />
+    <Badge
+      variant="outline"
+      className={cn(
+        'capitalize transition-all duration-300 hover:scale-110 hover:shadow-md',
+        colors[status]
+      )}
+    >
+      <Icon className={cn('w-3 h-3 mr-1', status === 'in-progress' && 'animate-spin')} />
       {status}
     </Badge>
   )
 }
 
 function TicketCard({ ticket }: { ticket: Ticket }) {
+  const [isExpanded, setIsExpanded] = useState(false)
+
   return (
-    <Card className="glass-effect border border-border hover:shadow-md transition-shadow">
+    <Card
+      className="glass-effect border border-border hover:shadow-xl hover:border-primary/30 transition-all duration-300 hover:scale-[1.02] cursor-pointer group"
+      onClick={() => setIsExpanded(!isExpanded)}
+    >
       <CardContent className="p-4">
         <div className="flex items-start justify-between mb-2">
           <div className="flex items-center gap-2">
-            <FiFileText className="w-4 h-4 text-primary" />
+            <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+              <FiFileText className="w-4 h-4 text-primary" />
+            </div>
             <span className="font-semibold text-sm">{ticket.type}</span>
           </div>
           <StatusBadge status={ticket.status} />
         </div>
         <div className="space-y-1 text-xs text-muted-foreground">
-          <p>Department: {ticket.department}</p>
-          <p>Created: {ticket.created.toLocaleDateString()}</p>
-          <p>Expected: {ticket.expectedResponse}</p>
+          <div className="flex items-center gap-2">
+            <FiUsers className="w-3 h-3" />
+            <p>Department: {ticket.department}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <FiClock className="w-3 h-3" />
+            <p>Created: {ticket.created.toLocaleDateString()}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <FiInfo className="w-3 h-3" />
+            <p>Expected: {ticket.expectedResponse}</p>
+          </div>
         </div>
+        {isExpanded && (
+          <div className="mt-3 pt-3 border-t border-border/50 animate-in slide-in-from-top-2 duration-300">
+            <p className="text-xs text-muted-foreground">Ticket ID: {ticket.id}</p>
+            <button className="mt-2 text-xs text-primary hover:text-primary/80 flex items-center gap-1 group/btn">
+              View Details
+              <FiArrowRight className="w-3 h-3 group-hover/btn:translate-x-1 transition-transform" />
+            </button>
+          </div>
+        )}
       </CardContent>
     </Card>
   )
 }
 
 function AppointmentCard({ appointment }: { appointment: Appointment }) {
+  const [showActions, setShowActions] = useState(false)
+
   return (
-    <Card className="glass-effect border border-border hover:shadow-md transition-shadow">
-      <CardContent className="p-4">
+    <Card
+      className="glass-effect border border-border hover:shadow-xl hover:border-accent/30 transition-all duration-300 hover:scale-[1.02] group overflow-hidden"
+      onMouseEnter={() => setShowActions(true)}
+      onMouseLeave={() => setShowActions(false)}
+    >
+      <CardContent className="p-4 relative">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-            <FiCalendar className="w-5 h-5 text-primary" />
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-accent/20 to-primary/20 flex items-center justify-center flex-shrink-0 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300 border-2 border-accent/30">
+            <FiCalendar className="w-5 h-5 text-accent" />
           </div>
           <div className="flex-1 min-w-0">
             <h4 className="font-semibold text-sm mb-1">{appointment.staff}</h4>
-            <p className="text-xs text-muted-foreground mb-1">{appointment.department}</p>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <FiClock className="w-3 h-3" />
+            <p className="text-xs text-muted-foreground mb-2">{appointment.department}</p>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 px-2 py-1 rounded-lg w-fit">
+              <FiClock className="w-3 h-3 text-accent" />
               <span>{appointment.date} at {appointment.time}</span>
             </div>
           </div>
         </div>
+        {showActions && (
+          <div className="mt-3 flex gap-2 animate-in slide-in-from-bottom-2 duration-200">
+            <button className="text-xs text-accent hover:text-accent/80 flex items-center gap-1 px-2 py-1 rounded border border-accent/20 hover:bg-accent/5 transition-colors group/btn">
+              <FiInfo className="w-3 h-3" />
+              Details
+            </button>
+            <button className="text-xs text-primary hover:text-primary/80 flex items-center gap-1 px-2 py-1 rounded border border-primary/20 hover:bg-primary/5 transition-colors group/btn">
+              <FiZap className="w-3 h-3" />
+              Reschedule
+            </button>
+          </div>
+        )}
       </CardContent>
     </Card>
   )
@@ -242,30 +330,43 @@ function StaffDirectory() {
 
   return (
     <div className="space-y-2">
-      {departments.map((dept) => (
-        <div key={dept.name} className="border border-border rounded-lg glass-effect overflow-hidden">
+      {departments.map((dept, deptIdx) => (
+        <div
+          key={dept.name}
+          className="border border-border rounded-lg glass-effect overflow-hidden hover:border-primary/20 transition-all duration-300 animate-in slide-in-from-left-2"
+          style={{ animationDelay: `${deptIdx * 50}ms` }}
+        >
           <button
             onClick={() => setExpandedDept(expandedDept === dept.name ? null : dept.name)}
-            className="w-full px-4 py-3 flex items-center justify-between hover:bg-secondary/50 transition-colors"
+            className="w-full px-4 py-3 flex items-center justify-between hover:bg-secondary/50 transition-all duration-300 group"
           >
             <div className="flex items-center gap-2">
-              <FiUsers className="w-4 h-4 text-primary" />
+              <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                <FiUsers className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+              </div>
               <span className="font-medium text-sm">{dept.name}</span>
             </div>
             {expandedDept === dept.name ? (
-              <FiChevronUp className="w-4 h-4" />
+              <FiChevronUp className="w-4 h-4 text-primary transition-transform duration-300 rotate-180" />
             ) : (
-              <FiChevronDown className="w-4 h-4" />
+              <FiChevronDown className="w-4 h-4 transition-transform duration-300" />
             )}
           </button>
 
           {expandedDept === dept.name && (
-            <div className="px-4 pb-3 space-y-2">
-              {dept.staff.map((member) => (
-                <div key={member.email} className="p-3 rounded-lg bg-secondary/30 border border-border/50">
-                  <p className="font-semibold text-sm">{member.name}</p>
-                  <p className="text-xs text-muted-foreground">{member.role}</p>
-                  <p className="text-xs text-primary mt-1">{member.email}</p>
+            <div className="px-4 pb-3 space-y-2 animate-in slide-in-from-top-2 duration-300">
+              {dept.staff.map((member, memberIdx) => (
+                <div
+                  key={member.email}
+                  className="p-3 rounded-lg bg-gradient-to-br from-secondary/40 to-secondary/20 border border-border/50 hover:border-primary/30 hover:shadow-lg transition-all duration-300 cursor-pointer group/member animate-in fade-in slide-in-from-left-2"
+                  style={{ animationDelay: `${memberIdx * 50}ms` }}
+                >
+                  <p className="font-semibold text-sm group-hover/member:text-primary transition-colors">{member.name}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{member.role}</p>
+                  <p className="text-xs text-primary mt-1 flex items-center gap-1">
+                    <FiMessageCircle className="w-3 h-3" />
+                    {member.email}
+                  </p>
                 </div>
               ))}
             </div>
@@ -313,11 +414,19 @@ function AppointmentModal({ isOpen, onClose, onSchedule }: {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <Card className="w-full max-w-lg glass-effect border border-border">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-300">
+      <Card className="w-full max-w-lg glass-effect border border-border animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
         <CardHeader className="flex flex-row items-center justify-between border-b">
-          <CardTitle className="text-xl">Schedule Appointment</CardTitle>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <FiCalendar className="w-5 h-5 text-primary" />
+            </div>
+            <CardTitle className="text-xl">Schedule Appointment</CardTitle>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-muted-foreground hover:text-foreground hover:bg-secondary/50 p-2 rounded-lg transition-all duration-200 hover:rotate-90"
+          >
             <FiX className="w-5 h-5" />
           </button>
         </CardHeader>
@@ -350,17 +459,21 @@ function AppointmentModal({ isOpen, onClose, onSchedule }: {
 
           {/* Time Selection */}
           <div>
-            <label className="text-sm font-medium mb-2 block">Select Time</label>
+            <label className="text-sm font-medium mb-2 block flex items-center gap-2">
+              <FiClock className="w-4 h-4 text-primary" />
+              Select Time
+            </label>
             <div className="grid grid-cols-3 gap-2">
               {timeSlots.map((time) => (
                 <button
                   key={time}
                   onClick={() => setSelectedTime(time)}
                   className={cn(
-                    'px-3 py-2 rounded-lg border text-sm font-medium transition-colors',
+                    'px-3 py-2 rounded-lg border text-sm font-medium transition-all duration-300',
+                    'hover:scale-105 active:scale-95',
                     selectedTime === time
-                      ? 'bg-primary text-primary-foreground border-primary'
-                      : 'bg-secondary border-border hover:bg-secondary/80'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20'
+                      : 'bg-secondary border-border hover:bg-secondary/80 hover:border-primary/30'
                   )}
                 >
                   {time}
@@ -409,6 +522,7 @@ export default function Home() {
   const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false)
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [appointments, setAppointments] = useState<Appointment[]>([])
+  const [showNewItemBadge, setShowNewItemBadge] = useState(false)
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -418,17 +532,19 @@ export default function Home() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  // Welcome message
+  // Welcome message with animation delay
   useEffect(() => {
-    const welcomeMessage: Message = {
-      id: 'welcome',
-      role: 'assistant',
-      content: 'Hello! I\'m your College Admin Assistant. I can help you with:\n\n• Fee information and payment details\n• Scheduling appointments with staff\n• Requesting documents and transcripts\n• Contact information for departments\n• College policies and procedures\n\nHow can I assist you today?',
-      timestamp: new Date(),
-      response_type: 'answer',
-      kb_sources: []
-    }
-    setMessages([welcomeMessage])
+    setTimeout(() => {
+      const welcomeMessage: Message = {
+        id: 'welcome',
+        role: 'assistant',
+        content: 'Hello! I\'m your College Admin Assistant. I can help you with:\n\n• Fee information and payment details\n• Scheduling appointments with staff\n• Requesting documents and transcripts\n• Contact information for departments\n• College policies and procedures\n\nHow can I assist you today?',
+        timestamp: new Date(),
+        response_type: 'answer',
+        kb_sources: []
+      }
+      setMessages([welcomeMessage])
+    }, 300)
   }, [])
 
   const handleSendMessage = async () => {
@@ -474,6 +590,8 @@ export default function Home() {
             expectedResponse: '2-3 business days'
           }
           setTickets(prev => [...prev, newTicket])
+          setShowNewItemBadge(true)
+          setTimeout(() => setShowNewItemBadge(false), 3000)
         }
 
         if (agentResponse.response_type === 'appointment_scheduled') {
@@ -487,6 +605,8 @@ export default function Home() {
             purpose: 'Meeting scheduled via chat'
           }
           setAppointments(prev => [...prev, newAppointment])
+          setShowNewItemBadge(true)
+          setTimeout(() => setShowNewItemBadge(false), 3000)
         }
       } else {
         const errorMessage: Message = {
@@ -529,6 +649,8 @@ export default function Home() {
       purpose
     }
     setAppointments(prev => [...prev, newAppointment])
+    setShowNewItemBadge(true)
+    setTimeout(() => setShowNewItemBadge(false), 3000)
 
     // Add confirmation message
     const confirmMessage: Message = {
@@ -558,11 +680,17 @@ export default function Home() {
           'z-30 h-full'
         )}>
           {/* Sidebar Header */}
-          <div className="p-4 border-b border-border flex items-center justify-between">
-            <h2 className="font-bold text-lg">Quick Access</h2>
+          <div className="p-4 border-b border-border flex items-center justify-between relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent/5" />
+            <div className="flex items-center gap-2 relative z-10">
+              <div className="p-2 rounded-lg bg-primary/10">
+                <FiZap className="w-4 h-4 text-primary" />
+              </div>
+              <h2 className="font-bold text-lg">Quick Access</h2>
+            </div>
             <button
               onClick={() => setIsSidebarOpen(false)}
-              className="lg:hidden text-muted-foreground hover:text-foreground"
+              className="lg:hidden text-muted-foreground hover:text-foreground hover:bg-secondary/50 p-2 rounded-lg transition-all duration-200 hover:rotate-90 relative z-10"
             >
               <FiX className="w-5 h-5" />
             </button>
@@ -571,43 +699,69 @@ export default function Home() {
           {/* Sidebar Content */}
           <div className="flex-1 overflow-y-auto p-4 space-y-6">
             {/* Active Tickets */}
-            <div>
-              <h3 className="font-semibold text-sm mb-3 flex items-center gap-2">
-                <FiFileText className="w-4 h-4 text-primary" />
-                Active Tickets ({tickets.length})
-              </h3>
+            <div className="animate-in fade-in slide-in-from-left-2 duration-500" style={{ animationDelay: '100ms' }}>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-sm flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-primary/10">
+                    <FiFileText className="w-4 h-4 text-primary" />
+                  </div>
+                  Active Tickets
+                </h3>
+                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+                  {tickets.length}
+                </Badge>
+              </div>
               {tickets.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No active tickets</p>
+                <div className="text-center py-8 px-4 rounded-lg border border-dashed border-border bg-muted/20">
+                  <FiFileText className="w-8 h-8 mx-auto mb-2 text-muted-foreground/50" />
+                  <p className="text-sm text-muted-foreground">No active tickets</p>
+                </div>
               ) : (
                 <div className="space-y-2">
-                  {tickets.map((ticket) => (
-                    <TicketCard key={ticket.id} ticket={ticket} />
+                  {tickets.map((ticket, idx) => (
+                    <div key={ticket.id} className="animate-in fade-in slide-in-from-left-2" style={{ animationDelay: `${idx * 100}ms` }}>
+                      <TicketCard ticket={ticket} />
+                    </div>
                   ))}
                 </div>
               )}
             </div>
 
             {/* Upcoming Appointments */}
-            <div>
-              <h3 className="font-semibold text-sm mb-3 flex items-center gap-2">
-                <FiCalendar className="w-4 h-4 text-primary" />
-                Upcoming Appointments ({appointments.length})
-              </h3>
+            <div className="animate-in fade-in slide-in-from-left-2 duration-500" style={{ animationDelay: '200ms' }}>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-sm flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-accent/10">
+                    <FiCalendar className="w-4 h-4 text-accent" />
+                  </div>
+                  Upcoming Appointments
+                </h3>
+                <Badge variant="outline" className="bg-accent/10 text-accent border-accent/20">
+                  {appointments.length}
+                </Badge>
+              </div>
               {appointments.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No upcoming appointments</p>
+                <div className="text-center py-8 px-4 rounded-lg border border-dashed border-border bg-muted/20">
+                  <FiCalendar className="w-8 h-8 mx-auto mb-2 text-muted-foreground/50" />
+                  <p className="text-sm text-muted-foreground">No upcoming appointments</p>
+                </div>
               ) : (
                 <div className="space-y-2">
-                  {appointments.map((appointment) => (
-                    <AppointmentCard key={appointment.id} appointment={appointment} />
+                  {appointments.map((appointment, idx) => (
+                    <div key={appointment.id} className="animate-in fade-in slide-in-from-left-2" style={{ animationDelay: `${idx * 100}ms` }}>
+                      <AppointmentCard appointment={appointment} />
+                    </div>
                   ))}
                 </div>
               )}
             </div>
 
             {/* Staff Directory */}
-            <div>
+            <div className="animate-in fade-in slide-in-from-left-2 duration-500" style={{ animationDelay: '300ms' }}>
               <h3 className="font-semibold text-sm mb-3 flex items-center gap-2">
-                <FiUsers className="w-4 h-4 text-primary" />
+                <div className="p-1.5 rounded-lg bg-primary/10">
+                  <FiUsers className="w-4 h-4 text-primary" />
+                </div>
                 Staff Directory
               </h3>
               <StaffDirectory />
@@ -618,20 +772,31 @@ export default function Home() {
         {/* Main Chat Area */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Header */}
-          <div className="glass-effect border-b border-border p-4 flex items-center gap-3 flex-shrink-0">
+          <div className="glass-effect border-b border-border p-4 flex items-center gap-3 flex-shrink-0 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 animate-pulse" />
+
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="lg:hidden text-muted-foreground hover:text-foreground"
+              className="lg:hidden text-muted-foreground hover:text-foreground hover:bg-secondary/50 p-2 rounded-lg transition-all duration-200 hover:scale-110 relative z-10"
             >
               <FiMenu className="w-5 h-5" />
+              {showNewItemBadge && (
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-accent rounded-full animate-ping" />
+              )}
+              {showNewItemBadge && (
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-accent rounded-full" />
+              )}
             </button>
 
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg flex-shrink-0">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-bold text-lg flex-shrink-0 shadow-lg shadow-primary/30 relative z-10 animate-in zoom-in-50 duration-500">
               CA
             </div>
 
-            <div className="flex-1 min-w-0">
-              <h1 className="font-bold text-lg">College Admin Assistant</h1>
+            <div className="flex-1 min-w-0 relative z-10">
+              <h1 className="font-bold text-lg flex items-center gap-2">
+                College Admin Assistant
+                <span className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-lg shadow-accent/50" />
+              </h1>
               <p className="text-sm text-muted-foreground">Ask about fees, schedule appointments, request documents</p>
             </div>
           </div>
@@ -643,14 +808,18 @@ export default function Home() {
             ))}
 
             {isLoading && (
-              <div className="flex justify-start">
+              <div className="flex justify-start animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="flex gap-3 max-w-[80%]">
-                  <div className="w-8 h-8 rounded-full bg-secondary text-secondary-foreground border border-border flex items-center justify-center text-sm font-semibold flex-shrink-0">
-                    A
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 text-foreground border-2 border-primary/30 flex items-center justify-center text-sm font-semibold flex-shrink-0 animate-pulse">
+                    <FiMessageCircle className="w-4 h-4" />
                   </div>
                   <div className="rounded-2xl px-4 py-3 glass-effect border border-border">
                     <div className="flex items-center gap-2">
-                      <FiLoader className="w-4 h-4 animate-spin text-primary" />
+                      <div className="flex gap-1">
+                        <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '0ms' }} />
+                        <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '150ms' }} />
+                        <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '300ms' }} />
+                      </div>
                       <span className="text-sm text-muted-foreground">Thinking...</span>
                     </div>
                   </div>
@@ -688,8 +857,10 @@ export default function Home() {
           </div>
 
           {/* Input Section */}
-          <div className="p-4 glass-effect border-t border-border flex-shrink-0">
-            <div className="flex gap-2 items-end">
+          <div className="p-4 glass-effect border-t border-border flex-shrink-0 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent pointer-events-none" />
+
+            <div className="flex gap-2 items-end relative z-10">
               <div className="flex-1">
                 <textarea
                   ref={inputRef}
@@ -697,7 +868,7 @@ export default function Home() {
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Ask about fees, schedule appointment, request documents..."
-                  className="w-full px-4 py-3 rounded-lg border border-input bg-background text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring min-h-[52px] max-h-[120px]"
+                  className="w-full px-4 py-3 rounded-lg border border-input bg-background/80 backdrop-blur-sm text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary/50 min-h-[52px] max-h-[120px] transition-all duration-300 hover:border-primary/30 shadow-sm"
                   rows={1}
                   maxLength={500}
                 />
@@ -706,14 +877,31 @@ export default function Home() {
                 onClick={handleSendMessage}
                 disabled={!inputValue.trim() || isLoading}
                 size="lg"
-                className="h-[52px] w-[52px] p-0"
+                className={cn(
+                  'h-[52px] w-[52px] p-0 transition-all duration-300',
+                  'hover:scale-110 active:scale-95',
+                  'shadow-lg shadow-primary/20',
+                  !inputValue.trim() && 'opacity-50 cursor-not-allowed'
+                )}
               >
-                <FiSend className="w-5 h-5" />
+                <FiSend className={cn(
+                  'w-5 h-5 transition-transform duration-300',
+                  inputValue.trim() && 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                )} />
               </Button>
             </div>
-            <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
-              <span>Press Enter to send, Shift+Enter for new line</span>
-              <span>{inputValue.length}/500</span>
+            <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground relative z-10">
+              <span className="flex items-center gap-1">
+                <FiInfo className="w-3 h-3" />
+                Press Enter to send, Shift+Enter for new line
+              </span>
+              <span className={cn(
+                'transition-colors',
+                inputValue.length > 450 && 'text-amber-600 font-semibold',
+                inputValue.length >= 500 && 'text-destructive font-bold'
+              )}>
+                {inputValue.length}/500
+              </span>
             </div>
           </div>
         </div>
